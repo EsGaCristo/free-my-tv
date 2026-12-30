@@ -1,0 +1,35 @@
+name: Build FreeMyTV P2 MXN APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK components
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;34.0.0" "platforms;android-34"
+
+      - name: Build FreeMyTV.apk
+        run: |
+          chmod +x build.sh
+          ./build.sh --generic
+
+      - name: Upload FreeMyTV-P2-MXN artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FreeMyTV-P2-MXN
+          path: FreeMyTV.apk

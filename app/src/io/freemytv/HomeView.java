@@ -2622,24 +2622,26 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     private void drawPrices(Canvas c, RectF r) {
         float x = r.left + 34 * k, right = r.right - 34 * k;
         refreshDrawerText();
-        c.drawText(Ui.tr("Crypto"), x, r.top + 54 * k, cardTitle);
-        c.drawText(staleText, right, r.top + 54 * k, cardDimRight);
+        c.drawText("Portafolio MXN", x, r.top + 50 * k, cardTitle);
+        c.drawText(staleText, right, r.top + 50 * k, cardDimRight);
         float cap = Ui.cap(cardText);
         int[] coins = HomeData.active();
+        boolean compact = coins.length > 4;
+        float startY = (compact ? 94 : 110) * k;
+        float step = (compact ? 37 : 52) * k;
+        float pillHalf = (compact ? 14 : 17) * k;
         for (int j = 0; j < coins.length; j++) {
             int i = coins[j];
-            float base = r.top + (110 + 52 * j) * k, mid = base - cap / 2;
-            float gw = Glyphs.width(getContext(), HomeData.COINS[i], cap);
-            Glyphs.coin(getContext(), c, HomeData.COINS[i], x + 14 * k, mid, cap, tone(L_DIM, 0xCCFFFFFF));
-            c.drawText(HomeData.coinName(i), x + Math.max(gw, 28 * k) / 2 + 30 * k, base, cardText);
+            float base = r.top + startY + step * j, mid = base - cap / 2;
+            c.drawText(HomeData.coinName(i), x, base, cardText);
             c.drawText(priceText[i], right - 128 * k, base, pricePaint);
             double change = data.changes[i];
             if (Double.isNaN(change)) continue;
             int color = change >= 0 ? tone(0xFF248A3D, UP_COLOR) : tone(0xFFD70015, DOWN_COLOR);
-            tmp.set(right - 108 * k, mid - 17 * k, right, mid + 17 * k);
+            tmp.set(right - 108 * k, mid - pillHalf, right, mid + pillHalf);
             fill.setShader(null);
             fill.setColor(Ui.alpha(color, 0.2f));
-            c.drawRoundRect(tmp, 17 * k, 17 * k, fill);
+            c.drawRoundRect(tmp, pillHalf, pillHalf, fill);
             changePaint.setColor(color);
             c.drawText(changeText[i], tmp.centerX(), mid + Ui.halfCap(changePaint), changePaint);
         }

@@ -1220,32 +1220,32 @@ public class SettingsActivity extends Activity {
                     : new String[] {String.valueOf(Prefs.cards()), from, animation};
         }
 
-        /** The Quotes widget's screen: the widget on or off, then one row per coin (the Dollar only where it can show). */
+        /** The Quotes widget's screen: the widget on or off, then one row per P2 portfolio ticker. */
         private String[] quotesLabels() {
-            return dollar() ? new String[] {Ui.tr("Quotes widget"), "Bitcoin", "Ethereum", "Solana", Ui.tr("Dollar")}
-                    : new String[] {Ui.tr("Quotes widget"), "Bitcoin", "Ethereum", "Solana"};
+            String[] labels = new String[HomeData.COIN_NAMES.length + 1];
+            labels[0] = Ui.tr("Quotes widget");
+            System.arraycopy(HomeData.COIN_NAMES, 0, labels, 1, HomeData.COIN_NAMES.length);
+            return labels;
         }
 
-        /** No quotes widget, nowhere to show prices: the coins read as off (and stay locked) until it is back on. */
+        /** No quotes widget, nowhere to show prices: the tickers read as off until it is back on. */
         private String[] quotesValues() {
             String[] v = new String[quotesLabels().length];
             v[0] = onOff(Prefs.quotes());
-            for (int k = 0; k < v.length - 1; k++) {
-                v[k + 1] = !Prefs.quotes() || !Prefs.coin(k) ? Ui.tr("Off")
-                        : HomeData.unitUsd(k) ? Ui.tr("On, in dollars") : Ui.tr("On");
+            for (int k = 0; k < HomeData.COIN_NAMES.length; k++) {
+                v[k + 1] = !Prefs.quotes() || !Prefs.coin(k) ? Ui.tr("Off") : Ui.tr("On");
             }
             return v;
         }
 
-        /** The Quotes widget's row in Home Settings: Off, or the coins it shows (BTC · ETH…, "$" for one in dollars). */
+        /** The Quotes widget's row in Home Settings: Off, or the active tickers. */
         private String quotesValue() {
             if (!Prefs.quotes()) return Ui.tr("Off");
             StringBuilder b = new StringBuilder();
-            for (int k = 0; k < quotesLabels().length - 1; k++) {
+            for (int k = 0; k < HomeData.COINS.length; k++) {
                 if (!Prefs.coin(k)) continue;
                 if (b.length() > 0) b.append(" · ");
-                b.append(k < 3 ? HomeData.COINS[k] : Ui.tr("Dollar"));
-                if (HomeData.unitUsd(k)) b.append(" $");
+                b.append(HomeData.COINS[k]);
             }
             return b.length() == 0 ? Ui.tr("On") : b.toString();
         }
@@ -1755,15 +1755,8 @@ public class SettingsActivity extends Activity {
                 if (focus == 0) {
                     Prefs.setQuotes(!Prefs.quotes());
                 } else {
-                    int coin = focus - 1;
-                    // A coin row has three values: Off, on in the TV's currency, on in dollars (#486). Dollars are not
-                    // offered where the card is in dollars already, and never on the dollar row.
-                    int states = coin < 3 && HomeData.dollarsApart(getContext()) ? 3 : 2;
-                    int state = !Prefs.coin(coin) ? 0 : HomeData.unitUsd(coin) ? 2 : 1;
-                    int next = (state + dir + states) % states;
-                    String unit = next == 2 ? "USD" : "";
-                    if (Prefs.coin(coin) != next > 0) Prefs.setCoin(coin, next > 0);
-                    if (coin < 3 && !unit.equals(Prefs.coinUnit(coin))) Prefs.setCoinUnit(coin, unit);
+                    int ticker = focus - 1;
+                    Prefs.setCoin(ticker, !Prefs.coin(ticker));
                 }
                 HomeData.get(getContext()).settingsChanged();
                 spoken.focusMoved();   // TalkBack reads the row's new value
