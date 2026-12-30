@@ -4,6 +4,16 @@
 
 # Free My TV
 
+> **Personal Fork Notice & License Attribution**
+>
+> This repository is a **personal, non-commercial fork** of [simbasjungles/free-my-tv](https://github.com/simbasjungles/free-my-tv), distributed under the original **MIT License** (see [LICENSE](LICENSE), preserving the original copyright notice and permission notice).
+>
+> **Changes in this fork:**
+> - Replaces the default Binance crypto quotes widget with 6 ETF/FIBRA tickers displayed in **MXN** (`VUAA`, `FIBRATC 14`, `SOXX`, `VT`, `QQQM`, `NAFTRAC`) using Yahoo Finance public chart data (converting USD-quoted assets with live `MXN=X`).
+> - Adds a GitHub Actions workflow (`.github/workflows/build-apk.yml`) to build `FreeMyTV.apk` in the cloud.
+>
+> **Disclaimer:** Provided *as is* without warranty of any kind, for personal use only. Not affiliated with or endorsed by the upstream `simbasjungles/free-my-tv` project, Yahoo Finance, Google, TCL, or any ETF/FIBRA issuer. Market quotes shown are for informational purposes only and do **not** constitute financial or investment advice.
+
 **A fast, ad-free home screen for Google TV, LG and Samsung TVs.**
 
 Trending picks from your own apps, the weather at a glance, and a look that follows the sunset.<br>
